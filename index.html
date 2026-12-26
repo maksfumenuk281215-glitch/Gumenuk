@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Boost">
+  <title>Boost — Performance Center</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <button class="brand" aria-label="Boost home">
+        <span class="brand-mark"><span></span></span>
+        <span>BOOST</span>
+      </button>
+      <nav aria-label="Головна навігація">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">⌂</span><span>Огляд</span>
+        </button>
+        <button class="nav-item" data-view="games">
+          <span class="nav-icon">◫</span><span>Ігри</span>
+        </button>
+        <button class="nav-item" data-view="profiles">
+          <span class="nav-icon">◎</span><span>Профілі</span>
+        </button>
+        <button class="nav-item" data-view="stats">
+          <span class="nav-icon">⌁</span><span>Статистика</span>
+        </button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item" id="themeButton"><span class="nav-icon">◐</span><span>Тема</span></button>
+        <button class="avatar" aria-label="Профіль">К</button>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Система / В реальному часі</p>
+          <h1 id="pageTitle">Performance Center</h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" id="notifyButton" aria-label="Сповіщення">♢</button>
+          <button class="boost-button" id="boostButton"><span class="bolt">ϟ</span> BOOST</button>
+        </div>
+      </header>
+
+      <section class="view active" id="dashboardView">
+        <div class="metrics-grid">
+          <article class="metric-card fps-card">
+            <div class="card-head">
+              <span>FRAME RATE</span>
+              <span class="live"><i></i> LIVE</span>
+            </div>
+            <div class="fps-row">
+              <strong id="fpsValue">60</strong><span>FPS</span>
+            </div>
+            <canvas id="fpsChart" height="92"></canvas>
+          </article>
+
+          <article class="metric-card">
+            <div class="card-head"><span>СИСТЕМНЕ НАВАНТАЖЕННЯ</span><span id="loadStatus">ОПТИМАЛЬНО</span></div>
+            <div class="radial" id="loadRadial" style="--value:38">
+              <div><strong id="loadValue">38</strong><span>%</span></div>
+            </div>
+          </article>
+
+          <article class="metric-card">
+            <div class="card-head"><span>ТЕХНІКА</span><button class="details" id="deviceDetails">DETAILS</button></div>
+            <div class="device-list">
+              <div><span>Процесор</span><strong id="cpuValue">—</strong></div>
+              <div><span>Пам’ять</span><strong id="memoryValue">—</strong></div>
+              <div><span>Екран</span><strong id="screenValue">—</strong></div>
+              <div><span>Батарея</span><strong id="batteryValue">—</strong></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="lower-grid">
+          <article class="profile-card">
+            <div class="card-head"><span>АКТИВНИЙ ПРОФІЛЬ</span><button class="edit-button" id="editProfile">ЗМІНИТИ</button></div>
+            <div class="profile-content">
+              <div class="profile-orb"><span>MAX</span></div>
+              <div>
+                <h2>Maximum Performance</h2>
+                <p id="profileNote">Максимальна плавність та низька затримка</p>
+              </div>
+            </div>
+            <div class="toggles">
+              <label><span>Режим низької затримки</span><input type="checkbox" id="lowLatency" checked><i></i></label>
+              <label><span>Зупинка у фоновому режимі</span><input type="checkbox" id="backgroundPause" checked><i></i></label>
+              <label><span>Енергозбереження</span><input type="checkbox" id="powerSave"><i></i></label>
+            </div>
+          </article>
+
+          <article class="insights-card">
+            <div class="card-head"><span>РОЗУМНІ РЕКОМЕНДАЦІЇ</span><span id="issueCount">2</span></div>
+            <div id="recommendations"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="gamesView">
+        <div class="empty-state">
+          <div class="empty-icon">◫</div>
+          <h2>Бібліотека ігор</h2>
+          <p>Додайте гру, щоб зберігати окремий профіль та цілі FPS.</p>
+          <button class="boost-button" id="addGame">ДОДАТИ ГРУ</button>
+        </div>
+      </section>
+
+      <section class="view" id="profilesView">
+        <div class="profiles-grid">
+          <article class="profile-option active" data-profile="Maximum Performance"><span>MAX</span><h3>Maximum</h3><p>Максимальна плавність</p></article>
+          <article class="profile-option" data-profile="Balanced"><span>BAL</span><h3>Balanced</h3><p>Баланс продуктивності</p></article>
+          <article class="profile-option" data-profile="Battery Saver"><span>ECO</span><h3>Battery Saver</h3><p>Економія заряду</p></article>
+        </div>
+      </section>
+
+      <section class="view" id="statsView">
+        <div class="history-card">
+          <div class="card-head"><span>ІСТОРІЯ FPS</span><button class="details" id="clearHistory">CLEAR</button></div>
+          <canvas id="historyChart" height="280"></canvas>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <dialog id="boostDialog">
+    <button class="dialog-close" id="closeBoost">×</button>
+    <div class="boost-animation"><span>ϟ</span></div>
+    <h2 id="boostTitle">Boosting system</h2>
+    <p id="boostText">Аналізуємо браузерні процеси…</p>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
