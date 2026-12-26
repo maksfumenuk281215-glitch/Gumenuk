@@ -1,6 +1,6 @@
 const CACHE = 'boost-v2';
 self.addEventListener('install', event => event.waitUntil(
-  caches.open(CACHE).then(cache => cache.addAll(['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg']))
+  caches.open(CACHE).then(cache => cache.addAll(['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg','./icon-180.png']))
 ));
 self.addEventListener('activate', event => event.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))

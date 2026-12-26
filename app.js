@@ -46,6 +46,9 @@ function measureFps(now) {
       state.fps.push(fps);if(state.fps.length>50)state.fps.shift();
       $('#fpsValue').textContent=Math.min(999,fps);
       drawChart($('#fpsChart'),state.fps);
+      if('setAppBadge' in navigator){
+        navigator.setAppBadge(Math.min(99,Math.max(0,Math.round(fps)))).catch(()=>{});
+      }
     }
   }
   previous=now;
