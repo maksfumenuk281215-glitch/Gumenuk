@@ -1,28 +1,17 @@
 import { useMemo, useState } from 'react'
 import {
   AudioLines,
-  ChevronDown,
-  Clock3,
-  Download,
-  FolderKanban,
   Image,
-  LayoutGrid,
-  MoreHorizontal,
+  Menu,
   Play,
-  Plus,
-  Search,
   Sparkles,
-  Upload,
   Video,
-  WandSparkles,
+  Grid2X2,
+  Images,
+  Star,
+  Bell,
 } from 'lucide-react'
 import './App.css'
-
-const projects = [
-  { title: 'Космічний кліп', count: '12 результатів', tone: 'violet' },
-  { title: 'Літня кампанія', count: '8 результатів', tone: 'orange' },
-  { title: 'Подкаст #04', count: '5 результатів', tone: 'blue' },
-]
 
 const gallery = [
   {
@@ -97,52 +86,39 @@ function App() {
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-mark"><Sparkles size={18} /></div>
-          <span>Forma AI</span>
+          <span className="brand-dots"><i /><i /><i /></span>
+          <span>Creativo</span>
         </div>
-
         <nav className="main-nav" aria-label="Основна навігація">
-          <button className="nav-item active"><LayoutGrid size={18} /><span>Студія</span></button>
-          <button className="nav-item"><Clock3 size={18} /><span>Історія</span></button>
-          <button className="nav-item"><FolderKanban size={18} /><span>Проєкти</span></button>
+          <button className="nav-item active"><Grid2X2 size={16} /><span>Студія</span></button>
+          <button className="nav-item"><Images size={16} /><span>Моя галерея</span></button>
+          <button className="nav-item"><Star size={16} /><span>Обране</span></button>
         </nav>
-
-        <div className="project-list">
-          <div className="section-heading">
-            <span>Проєкти</span>
-            <button aria-label="Додати проєкт"><Plus size={16} /></button>
-          </div>
-          {projects.map((project) => (
-            <button className="project-item" key={project.title}>
-              <span className={`project-dot ${project.tone}`} />
-              <span>
-                <strong>{project.title}</strong>
-                <small>{project.count}</small>
-              </span>
-            </button>
-          ))}
-        </div>
-
         <div className="sidebar-footer">
-          <div className="usage-label"><span>Кредити</span><strong>72%</strong></div>
-          <div className="usage-bar"><span /></div>
-          <button className="upgrade">Оновити план</button>
+          <div className="credits">
+            <div><span>Кредити</span><strong>940 / 1000</strong></div>
+            <div className="usage-bar"><span /></div>
+          </div>
+          <button className="upgrade">Поповнити кредити</button>
+          <div className="profile">
+            <div className="profile-avatar">O</div>
+            <div><strong>Олексій</strong><span>Профіль</span></div>
+          </div>
         </div>
       </aside>
 
       <main className="main-area">
         <header className="topbar">
-          <div>
-            <p className="eyebrow">Студія генерації</p>
-            <h1>Створюй без меж</h1>
-          </div>
+          <button className="mobile-menu" aria-label="Меню"><Menu size={23} /></button>
           <div className="top-actions">
-            <button className="icon-button" aria-label="Пошук"><Search size={18} /></button>
-            <button className="avatar">AM</button>
+            <button className="icon-button" aria-label="Сповіщення"><Bell size={18} /></button>
+            <button className="create-top"><span>＋</span> Створити</button>
           </div>
         </header>
 
         <section className="workspace">
+          <p className="eyebrow">AI-креативна студія</p>
+          <h1>Що хочете створити?</h1>
           <div className="mode-tabs" role="tablist">
             {tabs.map(({ id, label, icon: Icon }) => (
               <button
@@ -171,16 +147,12 @@ function App() {
                       : 'Опиши настрій, жанр і темп композиції...'
                 }
               />
-              <button className="enhance-button" aria-label="Покращити промпт"><WandSparkles size={16} /> Покращити</button>
             </div>
 
             <div className="creator-controls">
               <div className="control-group">
-                <button className="control-button"><Upload size={16} /> Референс</button>
-                {activeTab === 'image' && <button className="control-button">1:1 <ChevronDown size={14} /></button>}
-                {activeTab === 'video' && <button className="control-button">16:9 <ChevronDown size={14} /></button>}
-                {activeTab === 'audio' && <button className="control-button">0:30 <ChevronDown size={14} /></button>}
-                <button className="control-button">Формат <ChevronDown size={14} /></button>
+                <button className="control-button"><span className="ratio-mark" />1:1</button>
+                <button className="control-button"><Sparkles size={15} />Стиль</button>
               </div>
               <button className="generate-button" onClick={generate} disabled={!prompt.trim() || generating}>
                 {generating ? <span className="spinner" /> : <Sparkles size={17} />}
@@ -212,14 +184,6 @@ function App() {
                       ))}
                     </div>
                   )}
-                  <button className="card-menu" aria-label="Меню"><MoreHorizontal size={18} /></button>
-                </div>
-                <div className="result-meta">
-                  <div>
-                    <h3>{item.title}</h3>
-                    <p>{item.time}</p>
-                  </div>
-                  <button aria-label="Завантажити"><Download size={17} /></button>
                 </div>
               </article>
             ))}
