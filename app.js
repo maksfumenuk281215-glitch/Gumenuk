@@ -181,14 +181,12 @@ document.querySelectorAll(".mode-button").forEach((button) => {
   });
 });
 
-document.querySelector("#newChat").addEventListener("click", resetConversation);
 document.querySelector("#mobileMenu").addEventListener("click", () =>
   document.querySelector("#sidebar").classList.toggle("open"));
 document.querySelector("#themeButton").addEventListener("click", () => {
-  document.body.classList.toggle("light");
-  localStorage.setItem("lumina-theme", document.body.classList.contains("light") ? "light" : "dark");
+  resetConversation();
 });
-document.querySelector("#attachButton").addEventListener("click", () =>
+document.querySelector("#attachButton")?.addEventListener("click", () =>
   document.querySelector("#fileInput").click());
 
 document.querySelectorAll("[data-prompt]").forEach((button) => {
