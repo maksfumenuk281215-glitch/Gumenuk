@@ -6,6 +6,8 @@ const sendButton = document.querySelector("#sendButton");
 const chatList = document.querySelector("#chatList");
 let mode = "chat";
 let chats = JSON.parse(localStorage.getItem("lumina-chats") || "[]");
+chats = chats.filter((chat, index, all) =>
+  all.findIndex((item) => item.id === chat.id) === index);
 let activeChatId = null;
 const suggestions = [
   ["Навчитися чогось", "🎓"],

@@ -1,5 +1,5 @@
-const CACHE = "lumina-ai-chat-v2";
-const ASSETS = ["./", "./styles.css", "./app.js", "./manifest.json"];
+const CACHE = "lumina-ai-chat-v3";
+const ASSETS = ["./", "./styles.css?v=20261227", "./app.js?v=20261227", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
