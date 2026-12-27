@@ -7,6 +7,12 @@ const chatList = document.querySelector("#chatList");
 let mode = "chat";
 let chats = JSON.parse(localStorage.getItem("lumina-chats") || "[]");
 let activeChatId = null;
+const suggestions = [
+  ["Навчитися чогось", "🎓"],
+  ["Створити зображення", "🖼"],
+  ["Писати або редагувати", "✎"],
+  ["Шукати в Інтернеті", "◎"]
+];
 
 function escapeHtml(value) {
   const element = document.createElement("div");
@@ -117,7 +123,7 @@ async function submitMessage(prompt) {
 
   input.value = "";
   input.style.height = "auto";
-  sendButton.disabled = true;
+  if (sendButton) sendButton.disabled = true;
   const typing = addMessage("assistant", "Обмірковую...");
   await new Promise((resolve) => setTimeout(resolve, 600));
   typing.innerHTML = "";
@@ -147,7 +153,7 @@ async function submitMessage(prompt) {
   bubble.appendChild(content);
   chat.messages.push({ role: "assistant", content: answer, mediaUrl });
   saveChats();
-  sendButton.disabled = false;
+  if (sendButton) sendButton.disabled = false;
   conversation.scrollTo({ top: conversation.scrollHeight, behavior: "smooth" });
 }
 
@@ -184,6 +190,24 @@ document.querySelector("#themeButton").addEventListener("click", () => {
 });
 document.querySelector("#attachButton").addEventListener("click", () =>
   document.querySelector("#fileInput").click());
+
+document.querySelectorAll("[data-prompt]").forEach((button) => {
+  button.addEventListener("click", () => {
+    input.value = button.dataset.prompt;
+    input.focus();
+  });
+});
+
+document.querySelectorAll("[data-suggestion]").forEach((button) => {
+  button.addEventListener("click", () => {
+    input.value = button.dataset.suggestion;
+    document.querySelector("#sidebar").classList.remove("open");
+    input.focus();
+  });
+});
+
+document.querySelector("#drawerClose")?.addEventListener("click", () =>
+  document.querySelector("#sidebar").classList.remove("open"));
 
 if (localStorage.getItem("lumina-theme") === "light") document.body.classList.add("light");
 renderChatList();

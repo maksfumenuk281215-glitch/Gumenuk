@@ -12,47 +12,62 @@
   </head>
   <body>
     <aside class="sidebar" id="sidebar">
-      <button class="new-chat" id="newChat">
-        <span class="brand-mark">✦</span>
-        <span>Новий чат</span>
-        <span class="new-icon">＋</span>
-      </button>
-      <div class="chat-section">
-        <p>Сьогодні</p>
-        <div id="chatList"></div>
+      <button class="drawer-close" id="drawerClose" aria-label="Закрити">‹</button>
+      <div class="drawer-title">Lumina</div>
+      <div class="drawer-tools">
+        <button class="drawer-tool">⌕</button>
+        <button class="drawer-tool">☰</button>
       </div>
-      <button class="account">
-        <span class="avatar">К</span>
-        <span><strong>Користувач Lumina</strong><small>Безкоштовний план</small></span>
-        <span>•••</span>
-      </button>
+      <nav class="drawer-nav">
+        <button data-suggestion="Створити зображення"><span>◫</span><strong>Зображення</strong></button>
+        <button><span>◷</span><strong>Заплановані</strong></button>
+        <button><span>▥</span><strong>Бібліотека</strong></button>
+        <button><span>☷</span><strong>Налаштувати</strong></button>
+        <button><span>⠿</span><strong>Ознайомитися</strong></button>
+      </nav>
+      <div class="chat-section">
+        <p>Закріплено</p>
+        <button class="chat-item pinned">○&nbsp;&nbsp; Перевірка GitHub про...</button>
+        <p>Нещодавні</p>
+        <div id="chatList"></div>
+        <button class="chat-item">Посилання на GitHub</button>
+        <button class="chat-item">Про плагін GitHub</button>
+        <button class="chat-item">Підключення GitHub</button>
+        <button class="chat-item">Фото з показником FPS</button>
+        <button class="chat-item">Перевірка посилання</button>
+      </div>
+      <div class="drawer-bottom">
+        <button class="chat-mode"><span>▰</span> Чат</button>
+        <button class="avatar">СА</button>
+      </div>
     </aside>
 
     <main>
       <header>
         <button class="mobile-menu" id="mobileMenu" aria-label="Меню">☰</button>
-        <button class="model-name" id="modelName">Lumina <span>⌄</span></button>
-        <button class="header-icon" id="themeButton" aria-label="Змінити тему">☼</button>
+        <button class="model-name" id="modelName">Підвищити рівень</button>
+        <button class="header-icon" id="themeButton" aria-label="Нова розмова">◯</button>
       </header>
 
       <section class="conversation" id="conversation">
         <div class="welcome" id="welcome">
-          <div class="welcome-mark">✦</div>
-          <h1>Чим можу допомогти?</h1>
+          <div class="suggestions">
+            <button data-prompt="Навчитися чогось"><span>♧</span><strong>Навчитися чогось</strong></button>
+            <button data-prompt="Створити зображення"><span>▧</span><strong>Створити зображення</strong></button>
+            <button data-prompt="Писати або редагувати"><span>◇</span><strong>Писати або редагувати</strong></button>
+            <button data-prompt="Шукати в Інтернеті"><span>◎</span><strong>Шукати в Інтернеті</strong></button>
+          </div>
         </div>
       </section>
 
       <footer>
         <form id="chatForm">
-          <textarea id="chatInput" rows="1" maxlength="4000" placeholder="Напишіть повідомлення"></textarea>
+          <textarea id="chatInput" rows="1" maxlength="4000" placeholder="Запитати Lumina"></textarea>
           <div class="composer-actions">
             <div class="mode-actions">
               <button type="button" class="attach" id="attachButton" aria-label="Прикріпити">＋</button>
-              <button type="button" class="mode-button active" data-mode="chat">Чат</button>
-              <button type="button" class="mode-button" data-mode="image">Фото</button>
-              <button type="button" class="mode-button" data-mode="video">Відео</button>
             </div>
-            <button type="submit" class="send" id="sendButton" aria-label="Надіслати">↑</button>
+            <button type="button" class="mic-button" aria-label="Голосовий ввод">♩</button>
           </div>
         </form>
         <p class="disclaimer">Lumina може припускатися. Перевіряйте важливу інформацію.</p>

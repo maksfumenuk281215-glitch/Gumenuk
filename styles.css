@@ -21,6 +21,10 @@ body {
 button, textarea { font: inherit; }
 button { cursor: pointer; }
 
+.drawer-close, .drawer-title, .drawer-tools, .drawer-nav, .drawer-bottom { display: none; }
+.suggestions { display: none; }
+.mic-button { display: none; }
+
 .sidebar {
   position: fixed;
   inset: 0 auto 0 0;
@@ -228,21 +232,55 @@ body.light .send { background: #252525; color: #fff; }
 body.light .welcome-mark { background: #252525; color: #fff; }
 
 @media (max-width: 860px) {
-  .sidebar { transform: translateX(-100%); transition: transform .2s ease; box-shadow: none; }
-  .sidebar.open { transform: translateX(0); box-shadow: 20px 0 60px rgba(0,0,0,.4); }
+  .sidebar { width: min(78vw, 340px); transform: translateX(-100%); transition: transform .22s ease; box-shadow: none; }
+  .sidebar.open { transform: translateX(0); box-shadow: 12px 0 30px rgba(0,0,0,.12); }
   main { margin-left: 0; }
   .mobile-menu { display: grid; place-items: center; }
-  .model-name { position: absolute; left: 50%; transform: translateX(-50%); }
-  header { justify-content: space-between; }
+  .model-name { position: absolute; left: 50%; transform: translateX(-50%); height: 40px; padding: 0 18px; border-radius: 14px; background: #edf5fd; color: #3991df; font-size: 15px; }
+  body.light .model-name { background: #edf5fd; }
+  header { justify-content: space-between; height: 62px; }
+  .header-icon { font-size: 27px; }
 }
 @media (max-width: 540px) {
+  :root { --bg: #fff; --text: #1b1b1b; }
+  body { background: #fff; }
   main { grid-template-rows: 50px 1fr auto; }
-  .welcome { min-height: 300px; }
+  .welcome { min-height: 300px; place-content: end center; padding-bottom: 28px; }
   .welcome h1 { font-size: 24px; }
+  .suggestions { width: calc(100vw - 28px); display: grid; grid-template-columns: 1fr; gap: 1px; }
+  .suggestions button { height: 70px; border: 0; background: transparent; color: #53575b; display: flex; align-items: center; gap: 16px; padding: 0 0 0 38px; text-align: left; font-size: 22px; }
+  .suggestions button span { width: 28px; color: #73777a; text-align: center; font-size: 24px; }
+  .suggestions button strong { font-weight: 700; }
   .message { padding: 18px 14px; }
   footer { width: calc(100% - 20px); }
   .mode-button { display: none; }
-  .mode-button.active { display: block; }
+  .mode-button.active { display: none; }
   .disclaimer { display: none; }
-  #chatForm { border-radius: 18px; }
+  #chatForm { min-height: 82px; border: 1px solid #eee; border-radius: 28px; background: #fff; box-shadow: 0 1px 10px rgba(0,0,0,.06); padding: 10px 10px 8px; }
+  textarea { color: #202124; height: 28px; padding: 3px 5px; font-size: 17px; }
+  textarea::placeholder { color: #777a7e; }
+  .attach { border: 0; color: #5f6368; font-size: 25px; }
+  .mic-button { width: 42px; height: 42px; border: 0; border-radius: 50%; background: #ea0d85; color: #fff; font-size: 19px; }
+  .drawer-title { display: block; }
+  .drawer-close { display: block; }
+  .drawer-tools { display: flex; }
+  .drawer-nav { display: grid; }
+  .drawer-bottom { display: flex; }
+  .mic-button { display: block; }
+  .drawer-title { position: absolute; top: 22px; left: 62px; font-size: 34px; font-weight: 800; }
+  .drawer-close { width: 38px; height: 38px; border: 0; background: transparent; color: #202124; font-size: 34px; }
+  .drawer-tools { position: absolute; top: 20px; right: 14px; display: flex; gap: 5px; }
+  .drawer-tool { width: 34px; height: 34px; border: 0; background: transparent; color: #202124; font-size: 23px; }
+  .drawer-nav { display: grid; gap: 2px; margin-top: 68px; }
+  .drawer-nav button { height: 52px; border: 0; border-radius: 8px; background: transparent; display: flex; align-items: center; gap: 14px; color: #202124; padding: 0 10px; text-align: left; }
+  .drawer-nav button span { width: 30px; text-align: center; font-size: 24px; }
+  .drawer-nav button strong { font-size: 21px; }
+  .chat-section { margin-top: 18px; flex: 1; }
+  .chat-section p { color: #202124; font-size: 21px; font-weight: 800; }
+  .chat-item { color: #202124; font-size: 20px; height: 48px; }
+  .chat-item.pinned { width: 100%; font-size: 18px; }
+  .drawer-bottom { display: flex; align-items: center; justify-content: space-between; padding: 10px 6px 2px; }
+  .chat-mode { height: 58px; border: 0; border-radius: 30px; background: #ea0d85; color: #fff; padding: 0 26px; font-size: 21px; font-weight: 800; }
+  .chat-mode span { margin-right: 10px; }
+  .drawer-bottom .avatar { width: 56px; height: 56px; border: 0; border-radius: 50%; background: #f1d2a7; color: #5d456e; font-weight: 800; }
 }
