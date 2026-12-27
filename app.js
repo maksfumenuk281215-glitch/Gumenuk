@@ -9,6 +9,38 @@ let chats = JSON.parse(localStorage.getItem("lumina-chats") || "[]");
 chats = chats.filter((chat, index, all) =>
   all.findIndex((item) => item.id === chat.id) === index);
 let activeChatId = null;
+let apiBaseUrl = "";
+
+async function loadApiConfig() {
+  try {
+    const response = await fetch("./config.json", { cache: "no-store" });
+    const config = await response.json();
+    apiBaseUrl = String(config.apiBaseUrl || "").replace(/\/$/, "");
+  } catch {
+    apiBaseUrl = "";
+  }
+}
+
+async function askRealAi(prompt, chat) {
+  if (!apiBaseUrl) return null;
+  const response = await fetch(`${apiBaseUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      prompt,
+      messages: chat.messages.slice(-20).map((message) => ({
+        role: message.role,
+        content: message.content
+      }))
+    })
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    if (data.demo) return null;
+    throw new Error(data.error || "Не вдалося отримати відповідь");
+  }
+  return data.answer;
+}
 const suggestions = [
   ["Навчитися чогось", "🎓"],
   ["Створити зображення", "🖼"],
@@ -138,7 +170,13 @@ async function submitMessage(prompt) {
       ? "Створила демонстраційне фото за вашим описом."
       : "Створила демонстраційну відеокартку за вашим описом.";
   } else {
-    answer = localAnswer(prompt);
+    try {
+      answer = await askRealAi(prompt, chat);
+    } catch (error) {
+      answer = null;
+      console.error(error);
+    }
+    if (!answer) answer = localAnswer(prompt);
   }
 
   const bubble = typing.parentElement;
@@ -211,3 +249,4 @@ document.querySelector("#drawerClose")?.addEventListener("click", () =>
 
 if (localStorage.getItem("lumina-theme") === "light") document.body.classList.add("light");
 renderChatList();
+loadApiConfig();
