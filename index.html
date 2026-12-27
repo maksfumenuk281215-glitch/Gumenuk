@@ -3,84 +3,63 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#09090b">
-    <meta name="description" content="Lumina AI — генерація зображень і відео">
-    <title>Lumina — AI Studio</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="manifest" href="/manifest.json">
-    <link rel="stylesheet" href="/styles.css">
+    <meta name="theme-color" content="#212121">
+    <meta name="description" content="Lumina AI chat">
+    <title>Lumina AI</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <aside class="sidebar">
-      <a class="brand" href="/" aria-label="Lumina AI">
-        <span class="brand-mark">L</span>
-        <span>LUMINA</span>
-      </a>
-      <nav class="nav" aria-label="Головна навігація">
-        <button class="nav-item active" data-view="create"><span>✦</span><span>Створити</span></button>
-        <button class="nav-item" data-view="gallery"><span>▦</span><span>Галерея</span></button>
-      </nav>
-      <div class="credits">
-        <span>Кредити</span>
-        <strong id="creditCount">12 500</strong>
-        <div class="credits-track"><span></span></div>
+    <aside class="sidebar" id="sidebar">
+      <button class="new-chat" id="newChat">
+        <span class="brand-mark">✦</span>
+        <span>Новий чат</span>
+        <span class="new-icon">＋</span>
+      </button>
+      <div class="chat-section">
+        <p>Сьогодні</p>
+        <div id="chatList"></div>
       </div>
-      <button class="profile" id="profileButton">
+      <button class="account">
         <span class="avatar">К</span>
-        <span class="profile-copy"><strong>Користувач</strong><small>Безкоштовний план</small></span>
+        <span><strong>Користувач Lumina</strong><small>Безкоштовний план</small></span>
         <span>•••</span>
       </button>
     </aside>
 
     <main>
-      <header class="topbar">
+      <header>
         <button class="mobile-menu" id="mobileMenu" aria-label="Меню">☰</button>
-        <div></div>
-        <button class="icon-button" id="themeButton" aria-label="Змінити тему">☼</button>
+        <button class="model-name" id="modelName">Lumina <span>⌄</span></button>
+        <button class="header-icon" id="themeButton" aria-label="Змінити тему">☼</button>
       </header>
 
-      <section class="create-view" id="createView">
-        <div class="heading">
-          <p class="eyebrow">AI GENERATOR</p>
-          <h1>Що ми створимо сьогодні?</h1>
+      <section class="conversation" id="conversation">
+        <div class="welcome" id="welcome">
+          <div class="welcome-mark">✦</div>
+          <h1>Чим можу допомогти?</h1>
         </div>
+      </section>
 
-        <form id="generatorForm">
-          <div class="prompt-card">
-            <textarea id="prompt" maxlength="1000" placeholder="Опишіть фото або відео, яке хочете створити..." aria-label="Промпт"></textarea>
-            <div class="prompt-footer">
-              <div class="mode-switch" role="radiogroup" aria-label="Тип генерації">
-                <button type="button" class="mode active" data-type="image" role="radio" aria-checked="true"><span>▧</span> Фото</button>
-                <button type="button" class="mode" data-type="video" role="radio" aria-checked="false"><span>▸</span> Відео</button>
-              </div>
-              <button class="generate-button" id="generateButton" type="submit">
-                <span>Створити</span><b>✦</b>
-              </button>
+      <footer>
+        <form id="chatForm">
+          <textarea id="chatInput" rows="1" maxlength="4000" placeholder="Напишіть повідомлення"></textarea>
+          <div class="composer-actions">
+            <div class="mode-actions">
+              <button type="button" class="attach" id="attachButton" aria-label="Прикріпити">＋</button>
+              <button type="button" class="mode-button active" data-mode="chat">Чат</button>
+              <button type="button" class="mode-button" data-mode="image">Фото</button>
+              <button type="button" class="mode-button" data-mode="video">Відео</button>
             </div>
+            <button type="submit" class="send" id="sendButton" aria-label="Надіслати">↑</button>
           </div>
         </form>
-
-        <div class="status" id="status" role="status" aria-live="polite"></div>
-        <div class="result-shell" id="resultShell" hidden>
-          <div class="result-head">
-            <strong>Результат</strong>
-            <button class="icon-button" id="downloadButton" aria-label="Завантажити">↓</button>
-          </div>
-          <div class="result-content" id="resultContent"></div>
-        </div>
-
-        <div class="inspiration">
-          <div class="section-title"><h2>Ідеї для натхнення</h2><button id="shuffleIdeas">Оновити</button></div>
-          <div class="ideas" id="ideas"></div>
-        </div>
-      </section>
-
-      <section class="gallery-view" id="galleryView" hidden>
-        <div class="heading"><p class="eyebrow">ВАША КОЛЕКЦІЯ</p><h1>Галерея</h1></div>
-        <div class="gallery-grid" id="galleryGrid"></div>
-      </section>
+        <p class="disclaimer">Lumina може припускатися. Перевіряйте важливу інформацію.</p>
+      </footer>
     </main>
 
-    <script src="/app.js"></script>
+    <input type="file" id="fileInput" accept="image/*" hidden>
+    <script src="app.js"></script>
   </body>
 </html>

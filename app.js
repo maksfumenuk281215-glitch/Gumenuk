@@ -1,183 +1,189 @@
-const form = document.querySelector("#generatorForm");
-const promptInput = document.querySelector("#prompt");
-const generateButton = document.querySelector("#generateButton");
-const status = document.querySelector("#status");
-const resultShell = document.querySelector("#resultShell");
-const resultContent = document.querySelector("#resultContent");
-const downloadButton = document.querySelector("#downloadButton");
-const galleryGrid = document.querySelector("#galleryGrid");
-let selectedType = "image";
-let currentUrl = "";
+const conversation = document.querySelector("#conversation");
+const welcome = document.querySelector("#welcome");
+const form = document.querySelector("#chatForm");
+const input = document.querySelector("#chatInput");
+const sendButton = document.querySelector("#sendButton");
+const chatList = document.querySelector("#chatList");
+let mode = "chat";
+let chats = JSON.parse(localStorage.getItem("lumina-chats") || "[]");
+let activeChatId = null;
 
-const ideas = [
-  ["Футуристичний автомобіль на вулиці Токіо серед неону", "linear-gradient(135deg,#f06d9b,#7028e4 55%,#181c4a)"],
-  ["Космонавт у квітковому саду на Марсі, кінематографічне світло", "linear-gradient(135deg,#ffb45e,#9b5de5 55%,#1b1937)"],
-  ["Мініатюрний будинок всередині прозорої капсули в лісі", "linear-gradient(135deg,#55c2ad,#235f8a 50%,#101326)"],
-  ["Скатертина з какао, краплі, макросвітло, тепла палітра", "linear-gradient(135deg,#b67a51,#40291e 60%,#171014)"],
-  ["Променисте місто серед хмар на зорі, CGI-постер", "linear-gradient(135deg,#73c5ff,#7956b9 55%,#1b1732)"],
-  ["Жіночий портрет у стилі напівтіньового кіно, зернистість плёнки", "linear-gradient(135deg,#d8a98b,#7e5264 55%,#17151c)"]
-];
-
-function renderIdeas() {
-  const container = document.querySelector("#ideas");
-  container.innerHTML = "";
-  const shuffled = [...ideas].sort(() => Math.random() - .5).slice(0, 3);
-  for (const [text, art] of shuffled) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "idea";
-    button.innerHTML = `<span class="idea-art" style="background:${art}"></span><strong>${text}</strong>`;
-    button.addEventListener("click", () => {
-      promptInput.value = text;
-      promptInput.focus();
-    });
-    container.appendChild(button);
-  }
+function escapeHtml(value) {
+  const element = document.createElement("div");
+  element.textContent = value;
+  return element.innerHTML;
 }
 
-function saveResult(item) {
-  const items = JSON.parse(localStorage.getItem("lumina-gallery") || "[]");
-  items.unshift(item);
-  localStorage.setItem("lumina-gallery", JSON.stringify(items.slice(0, 30)));
-  renderGallery();
-}
-
-function renderGallery() {
-  const items = JSON.parse(localStorage.getItem("lumina-gallery") || "[]");
-  galleryGrid.innerHTML = "";
-  if (!items.length) {
-    galleryGrid.innerHTML = '<p style="color:var(--muted)">Створені фото та відео з’являться тут.</p>';
-    return;
-  }
-  for (const item of items) {
-    const card = document.createElement("article");
-    card.className = "gallery-card";
-    card.innerHTML = item.type === "video"
-      ? `<video src="${item.url}" muted controls playsinline></video><p>${item.prompt}</p>`
-      : `<img src="${item.url}" alt="${item.prompt}"><p>${item.prompt}</p>`;
-    galleryGrid.appendChild(card);
-  }
-}
-
-function createLocalPreview(prompt) {
+function createPreview(prompt) {
   const hash = [...prompt].reduce((value, character) =>
     ((value << 5) - value + character.charCodeAt(0)) | 0, 0);
   const hue = Math.abs(hash) % 360;
-  const safePrompt = prompt.slice(0, 90)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+  const text = escapeHtml(prompt.slice(0, 90));
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">
-    <defs>
-      <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="hsl(${hue},78%,58%)"/>
-        <stop offset=".55" stop-color="hsl(${(hue + 62) % 360},72%,42%)"/>
-        <stop offset="1" stop-color="#090b18"/>
-      </linearGradient>
-    </defs>
-    <rect width="1024" height="1024" fill="url(#b)"/>
-    <circle cx="${420 + Math.abs(hash % 180)}" cy="${320 + Math.abs(hash % 130)}" r="300" fill="#fff" opacity=".18"/>
-    <path d="M0 780 C240 620 410 880 640 700 C800 570 930 650 1024 560 V1024 H0Z" fill="#090b18" opacity=".72"/>
-    <text x="66" y="852" fill="#fff" font-family="Arial" font-size="38" font-weight="700">${safePrompt}</text>
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="hsl(${hue},72%,56%)"/><stop offset="1" stop-color="#111329"/>
+    </linearGradient></defs>
+    <rect width="1024" height="1024" fill="url(#g)"/>
+    <circle cx="${420 + Math.abs(hash % 180)}" cy="360" r="260" fill="#fff" opacity=".16"/>
+    <path d="M0 780 C280 620 430 900 680 690 C840 560 930 650 1024 560V1024H0Z" fill="#090b18" opacity=".75"/>
+    <text x="66" y="860" fill="#fff" font-family="Arial" font-size="38" font-weight="700">${text}</text>
   </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-document.querySelectorAll(".mode").forEach((button) => {
+function localAnswer(prompt) {
+  const text = prompt.trim();
+  if (text.length < 2) return "Напишіть запит докладніше.";
+  if (/привіт|вітаю/i.test(text)) return "Привіт! Я Lumina — готова допомогти з текстом, ідеями, фото та відео.";
+  if (/хто ти|що ти/i.test(text)) return "Я Lumina — універсальний AI-помічник у цьому застосунку. Можу вести розмову й формувати запити для генерації фото чи відео.";
+  if (/допомож|можеш/i.test(text)) return "Так. Опишіть ваше завдання — наприклад, тему тексту, ідею для фото або сценарій відео.";
+  return `Розумію. Ось варіант продовження: «${text.replace(/[.!?]+$/, "")}». Можна уточнити формат, стиль, аудиторію й бажаний результат.`;
+}
+
+function saveChats() {
+  localStorage.setItem("lumina-chats", JSON.stringify(chats));
+  renderChatList();
+}
+
+function renderChatList() {
+  chatList.innerHTML = "";
+  for (const chat of chats.slice(0, 12)) {
+    const button = document.createElement("button");
+    button.className = `chat-item${chat.id === activeChatId ? " active" : ""}`;
+    button.textContent = chat.title;
+    button.addEventListener("click", () => openChat(chat.id));
+    chatList.appendChild(button);
+  }
+}
+
+function ensureChat(prompt) {
+  if (!activeChatId) {
+    const chat = {
+      id: Date.now().toString(),
+      title: prompt.slice(0, 38),
+      messages: []
+    };
+    chats.unshift(chat);
+    activeChatId = chat.id;
+  }
+  return chats.find((chat) => chat.id === activeChatId);
+}
+
+function addMessage(role, content, mediaUrl = null) {
+  const row = document.createElement("article");
+  row.className = `message ${role}`;
+  const avatar = role === "assistant" ? '<div class="assistant-avatar">✦</div>' : '<div class="user-avatar">К</div>';
+  const bubble = document.createElement("div");
+  bubble.className = "message-bubble";
+  bubble.innerHTML = escapeHtml(content).replace(/\n/g, "<br>");
+  if (mediaUrl) {
+    const media = mode === "video"
+      ? `<video src="${mediaUrl}" controls muted loop playsinline></video>`
+      : `<img src="${mediaUrl}" alt="${escapeHtml(content)}">`;
+    bubble.innerHTML += `<div class="chat-media">${media}</div>`;
+  }
+  row.innerHTML = avatar;
+  row.appendChild(bubble);
+  conversation.appendChild(row);
+  conversation.scrollTo({ top: conversation.scrollHeight, behavior: "smooth" });
+  return bubble;
+}
+
+function openChat(id) {
+  activeChatId = id;
+  const chat = chats.find((item) => item.id === id);
+  conversation.innerHTML = "";
+  if (!chat) return;
+  for (const message of chat.messages) addMessage(message.role, message.content, message.mediaUrl);
+  renderChatList();
+  input.focus();
+}
+
+function resetConversation() {
+  activeChatId = null;
+  conversation.innerHTML = "";
+  conversation.appendChild(welcome.cloneNode(true));
+  renderChatList();
+  input.focus();
+}
+
+async function submitMessage(prompt) {
+  if (!prompt.trim()) return;
+  const chat = ensureChat(prompt);
+  if (welcome?.isConnected) welcome.remove();
+  addMessage("user", prompt);
+  chat.messages.push({ role: "user", content: prompt, mediaUrl: null });
+  saveChats();
+
+  input.value = "";
+  input.style.height = "auto";
+  sendButton.disabled = true;
+  const typing = addMessage("assistant", "Обмірковую...");
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  typing.innerHTML = "";
+
+  let mediaUrl = null;
+  let answer;
+  if (mode === "image" || mode === "video") {
+    mediaUrl = createPreview(prompt);
+    answer = mode === "image"
+      ? "Створила демонстраційне фото за вашим описом."
+      : "Створила демонстраційну відеокартку за вашим описом.";
+  } else {
+    answer = localAnswer(prompt);
+  }
+
+  const bubble = typing.parentElement;
+  bubble.className = "message assistant";
+  bubble.innerHTML = '<div class="assistant-avatar">✦</div>';
+  const content = document.createElement("div");
+  content.className = "message-bubble";
+  content.innerHTML = escapeHtml(answer).replace(/\n/g, "<br>");
+  if (mediaUrl) {
+    content.innerHTML += mode === "video"
+      ? `<div class="chat-media"><video src="${mediaUrl}" controls muted loop playsinline></video></div>`
+      : `<div class="chat-media"><img src="${mediaUrl}" alt="${escapeHtml(prompt)}"></div>`;
+  }
+  bubble.appendChild(content);
+  chat.messages.push({ role: "assistant", content: answer, mediaUrl });
+  saveChats();
+  sendButton.disabled = false;
+  conversation.scrollTo({ top: conversation.scrollHeight, behavior: "smooth" });
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  submitMessage(input.value);
+});
+
+input.addEventListener("input", () => {
+  input.style.height = "auto";
+  input.style.height = `${Math.min(input.scrollHeight, 180)}px`;
+});
+input.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+});
+
+document.querySelectorAll(".mode-button").forEach((button) => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".mode").forEach((item) => {
-      item.classList.remove("active");
-      item.setAttribute("aria-checked", "false");
-    });
+    document.querySelectorAll(".mode-button").forEach((item) => item.classList.remove("active"));
     button.classList.add("active");
-    button.setAttribute("aria-checked", "true");
-    selectedType = button.dataset.type;
+    mode = button.dataset.mode;
   });
 });
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const prompt = promptInput.value.trim();
-  if (!prompt) {
-    status.textContent = "Спочатку опишіть, що потрібно створити.";
-    promptInput.focus();
-    return;
-  }
-
-  generateButton.disabled = true;
-  generateButton.querySelector("span").textContent = "Створюємо";
-  status.textContent = "AI обробляє запит...";
-  resultShell.hidden = true;
-
-  try {
-    let data;
-    try {
-      const response = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, type: selectedType })
-      });
-      data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Не вдалося створити результат");
-    } catch {
-      data = {
-        type: selectedType,
-        demo: true,
-        url: createLocalPreview(prompt),
-        message: "Демо-режим: сервер генерації ще не підключено"
-      };
-    }
-
-    currentUrl = data.url;
-    resultShell.hidden = false;
-    resultContent.innerHTML = selectedType === "video"
-      ? `<video src="${data.url}" controls autoplay muted loop playsinline></video>`
-      : `<img src="${data.url}" alt="${prompt.replace(/"/g, "&quot;")}">`;
-    status.textContent = data.message || "Готово!";
-    saveResult({ prompt, type: selectedType, url: data.url });
-  } catch (error) {
-    status.textContent = error.message;
-  } finally {
-    generateButton.disabled = false;
-    generateButton.querySelector("span").textContent = "Створити";
-  }
-});
-
-downloadButton.addEventListener("click", () => {
-  if (!currentUrl) return;
-  const link = document.createElement("a");
-  link.href = currentUrl;
-  link.download = `lumina-${selectedType}-${Date.now()}`;
-  link.target = "_blank";
-  link.click();
-});
-
-document.querySelector("#shuffleIdeas").addEventListener("click", renderIdeas);
+document.querySelector("#newChat").addEventListener("click", resetConversation);
+document.querySelector("#mobileMenu").addEventListener("click", () =>
+  document.querySelector("#sidebar").classList.toggle("open"));
 document.querySelector("#themeButton").addEventListener("click", () => {
   document.body.classList.toggle("light");
   localStorage.setItem("lumina-theme", document.body.classList.contains("light") ? "light" : "dark");
 });
-
-document.querySelector("#mobileMenu").addEventListener("click", () => {
-  document.querySelector(".sidebar").classList.toggle("open");
-});
-
-document.querySelectorAll(".nav-item").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".nav-item").forEach((item) => item.classList.remove("active"));
-    button.classList.add("active");
-    const create = button.dataset.view === "create";
-    document.querySelector("#createView").hidden = !create;
-    document.querySelector("#galleryView").hidden = create;
-    document.querySelector(".sidebar").classList.remove("open");
-  });
-});
+document.querySelector("#attachButton").addEventListener("click", () =>
+  document.querySelector("#fileInput").click());
 
 if (localStorage.getItem("lumina-theme") === "light") document.body.classList.add("light");
-
-renderIdeas();
-renderGallery();
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
-}
+renderChatList();
