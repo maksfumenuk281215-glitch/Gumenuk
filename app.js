@@ -95,15 +95,26 @@ function showToast(text){
 }
 
 $$('.nav-item[data-view]').forEach(b=>b.onclick=()=>{
-  $$('.nav-item').forEach(n=>n.classList.remove('active'));b.classList.add('active');
-  $$('.view').forEach(v=>v.classList.remove('active'));
   const view=b.dataset.view;
-  $('#'+view+'View').classList.add('active');
-  const names={dashboard:'Performance Center',games:'Game Library',profiles:'Performance Profiles',stats:'Performance Statistics'};
-  names.shop='Магазин';
-  $('#pageTitle').textContent=names[view];
+  openView(view);
+  history.replaceState(null,'',view==='dashboard'?'./':`#${view}`);
+});
+
+function openView(view){
+  $$('.nav-item').forEach(n=>n.classList.remove('active'));
+  const nav=$(`.nav-item[data-view="${view}"]`);
+  if(nav)nav.classList.add('active');
+  $$('.view').forEach(v=>v.classList.remove('active'));
+  const section=$('#'+view+'View');
+  if(section)section.classList.add('active');
+  const names={dashboard:'Performance Center',games:'Game Library',profiles:'Performance Profiles',stats:'Performance Statistics',shop:'Магазин'};
+  $('#pageTitle').textContent=names[view]||names.dashboard;
   if(view==='stats')setTimeout(()=>drawChart($('#historyChart'),state.history.length?state.history:state.fps,true),50);
   if(view==='shop')renderShop();
+}
+
+window.addEventListener('hashchange',()=>{
+  openView(location.hash.slice(1)||'dashboard');
 });
 
 function renderShop(){
@@ -185,5 +196,6 @@ $('#clearHistory').onclick=()=>{state.history=[];localStorage.removeItem('boostH
 updateDevice();recommendations();renderShop();requestAnimationFrame(measureFps);
 drawChart($('#fpsChart'),[]);
 window.addEventListener('resize',()=>{drawChart($('#fpsChart'),state.fps);if($('#statsView').classList.contains('active'))drawChart($('#historyChart'),state.history,true)});
+openView(location.hash.slice(1)||'dashboard');
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
