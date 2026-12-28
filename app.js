@@ -4,9 +4,16 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 const state = {
   fps: [],
   history: JSON.parse(localStorage.getItem('boostHistory') || '[]'),
+  coins: Number(localStorage.getItem('boostCoins') || 120),
+  purchases: JSON.parse(localStorage.getItem('boostPurchases') || '[]'),
   boosting: false,
   view: 'dashboard'
 };
+const shopItems = [
+  {id:'fps-demo', icon:'ϟ', name:'FPS Boost · демо', description:'Демо-значок для профілю. Не підвищує FPS в інших іграх.', price:60},
+  {id:'vpn-demo', icon:'◉', name:'VPN-профіль · демо', description:'Лише картка-приклад. VPN-з’єднання не створюється.', price:90},
+  {id:'neon-theme', icon:'✦', name:'Неонова тема', description:'Віртуальне оформлення для профілю Boost.', price:30}
+];
 
 function drawChart(canvas, values, history = false) {
   const rect = canvas.getBoundingClientRect();
@@ -91,9 +98,42 @@ $$('.nav-item[data-view]').forEach(b=>b.onclick=()=>{
   const view=b.dataset.view;
   $('#'+view+'View').classList.add('active');
   const names={dashboard:'Performance Center',games:'Game Library',profiles:'Performance Profiles',stats:'Performance Statistics'};
+  names.shop='Магазин';
   $('#pageTitle').textContent=names[view];
   if(view==='stats')setTimeout(()=>drawChart($('#historyChart'),state.history.length?state.history:state.fps,true),50);
+  if(view==='shop')renderShop();
 });
+
+function renderShop(){
+  $('#coinBalance').textContent=state.coins;
+  $('#shopItems').innerHTML=shopItems.map(item=>{
+    const owned=state.purchases.includes(item.id);
+    return `<article class="shop-item">
+      <div class="shop-item-icon">${item.icon}</div>
+      <h2>${item.name}</h2>
+      <p>${item.description}</p>
+      <button class="apply shop-buy" data-item="${item.id}" ${owned?'disabled':''}>${owned?'КУПЛЕНО':`${item.price} МОНЕТ`}</button>
+    </article>`;
+  }).join('');
+  $$('.shop-buy:not(:disabled)').forEach(button=>button.onclick=()=>{
+    const item=shopItems.find(entry=>entry.id===button.dataset.item);
+    if(!item)return;
+    if(state.coins<item.price){showToast('Не вистачає демо-монет');return}
+    state.coins-=item.price;
+    state.purchases.push(item.id);
+    localStorage.setItem('boostCoins',String(state.coins));
+    localStorage.setItem('boostPurchases',JSON.stringify(state.purchases));
+    renderShop();
+    showToast(`Демо-покупку «${item.name}» розблоковано`);
+  });
+}
+
+$('#addCoins').onclick=()=>{
+  state.coins+=60;
+  localStorage.setItem('boostCoins',String(state.coins));
+  renderShop();
+  showToast('Демо: зараховано 60 монет; гроші не списано');
+};
 
 $('#themeButton').onclick=()=>{
   document.body.classList.toggle('light');
@@ -133,7 +173,7 @@ $('#deviceDetails').onclick=()=>showToast(`${navigator.platform || 'Web platform
 $('#addGame').onclick=()=>showToast('Додано демо-гру');
 $('#clearHistory').onclick=()=>{state.history=[];localStorage.removeItem('boostHistory');drawChart($('#historyChart'),[],true);showToast('Історію очищено')};
 
-updateDevice();recommendations();requestAnimationFrame(measureFps);
+updateDevice();recommendations();renderShop();requestAnimationFrame(measureFps);
 drawChart($('#fpsChart'),[]);
 window.addEventListener('resize',()=>{drawChart($('#fpsChart'),state.fps);if($('#statsView').classList.contains('active'))drawChart($('#historyChart'),state.history,true)});
 

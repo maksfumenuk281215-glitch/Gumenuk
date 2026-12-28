@@ -33,6 +33,9 @@
         <button class="nav-item" data-view="stats">
           <span class="nav-icon">⌁</span><span>Статистика</span>
         </button>
+        <button class="nav-item" data-view="shop">
+          <span class="nav-icon">◇</span><span>Магазин</span>
+        </button>
       </nav>
       <div class="sidebar-bottom">
         <button class="nav-item" id="themeButton"><span class="nav-icon">◐</span><span>Тема</span></button>
@@ -129,6 +132,18 @@
           <div class="card-head"><span>ІСТОРІЯ FPS</span><button class="details" id="clearHistory">CLEAR</button></div>
           <canvas id="historyChart" height="280"></canvas>
         </div>
+      </section>
+
+      <section class="view" id="shopView">
+        <article class="wallet-card">
+          <div>
+            <p class="eyebrow">ДЕМО-БАЛАНС</p>
+            <h2><span id="coinBalance">120</span> <small>монет</small></h2>
+          </div>
+          <button class="boost-button" id="addCoins">+60 МОНЕТ · 10 ₴</button>
+        </article>
+        <p class="shop-disclaimer">Демонстраційний магазин: оплата не підключена, гроші не списуються. Покупки — лише віртуальні й не змінюють FPS або VPN на пристрої.</p>
+        <div class="shop-grid" id="shopItems"></div>
       </section>
     </main>
   </div>
