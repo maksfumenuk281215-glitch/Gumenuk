@@ -84,6 +84,8 @@ h1{margin:0;font-size:24px;letter-spacing:-.04em}
 .shop-item h2{font-size:14px;margin:16px 0 7px}.shop-item p{min-height:40px;font-size:11px;line-height:1.5;color:var(--muted)}
 .shop-buy{margin-top:8px;color:var(--green);border-color:#50632e}.shop-buy:disabled{color:var(--muted);cursor:default}
 .subscription-grid{grid-template-columns:minmax(0,1fr)}
+.shop-redirect{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.shop-redirect p{color:var(--muted)}
 .toast{position:fixed;right:25px;bottom:25px;background:#202329;border:1px solid #373b42;border-radius:8px;padding:12px 16px;font-size:12px;transform:translateY(80px);opacity:0;transition:.3s}
 .toast.show{transform:none;opacity:1}
 .install-button{display:none;height:40px;border:1px solid var(--green);border-radius:6px;background:transparent;color:var(--green);font-size:11px;font-weight:800;padding:0 14px;cursor:pointer}
