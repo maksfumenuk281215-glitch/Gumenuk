@@ -5,15 +5,17 @@ const state = {
   fps: [],
   history: JSON.parse(localStorage.getItem('boostHistory') || '[]'),
   coins: Number(localStorage.getItem('boostCoins') || 120),
-  purchases: JSON.parse(localStorage.getItem('boostPurchases') || '[]'),
+  subscriptionUntil: Number(localStorage.getItem('boostSubscriptionUntil') || 0),
   boosting: false,
   view: 'dashboard'
 };
-const shopItems = [
-  {id:'fps-demo', icon:'ϟ', name:'FPS Boost · демо', description:'Демо-значок для профілю. Не підвищує FPS в інших іграх.', price:60},
-  {id:'vpn-demo', icon:'◉', name:'VPN-профіль · демо', description:'Лише картка-приклад. VPN-з’єднання не створюється.', price:90},
-  {id:'neon-theme', icon:'✦', name:'Неонова тема', description:'Віртуальне оформлення для профілю Boost.', price:30}
+const coinPacks = [
+  {id:'coins-60', coins:60, price:'10 ₴', popular:false},
+  {id:'coins-100', coins:100, price:'200 ₴', popular:true},
+  {id:'coins-200', coins:200, price:'500 ₴', popular:false}
 ];
+const DEMO_SUBSCRIPTION_COST = 60;
+const DEMO_SUBSCRIPTION_DAYS = 7;
 
 function drawChart(canvas, values, history = false) {
   const rect = canvas.getBoundingClientRect();
@@ -106,34 +108,41 @@ $$('.nav-item[data-view]').forEach(b=>b.onclick=()=>{
 
 function renderShop(){
   $('#coinBalance').textContent=state.coins;
-  $('#shopItems').innerHTML=shopItems.map(item=>{
-    const owned=state.purchases.includes(item.id);
-    return `<article class="shop-item">
-      <div class="shop-item-icon">${item.icon}</div>
-      <h2>${item.name}</h2>
-      <p>${item.description}</p>
-      <button class="apply shop-buy" data-item="${item.id}" ${owned?'disabled':''}>${owned?'КУПЛЕНО':`${item.price} МОНЕТ`}</button>
-    </article>`;
-  }).join('');
-  $$('.shop-buy:not(:disabled)').forEach(button=>button.onclick=()=>{
-    const item=shopItems.find(entry=>entry.id===button.dataset.item);
-    if(!item)return;
-    if(state.coins<item.price){showToast('Не вистачає демо-монет');return}
-    state.coins-=item.price;
-    state.purchases.push(item.id);
+  $('#coinPacks').innerHTML=coinPacks.map(pack=>`
+    <article class="shop-item coin-pack ${pack.popular?'popular':''}">
+      ${pack.popular?'<span class="pack-tag">ПОПУЛЯРНИЙ</span>':''}
+      <div class="shop-item-icon">◈</div>
+      <h2>${pack.coins} монет</h2>
+      <p>Демо-пакет віртуальних монет. Платіж не виконується.</p>
+      <button class="apply pack-buy" data-pack="${pack.id}">${pack.price} · ДЕМО</button>
+    </article>`).join('');
+  $$('.pack-buy').forEach(button=>button.onclick=()=>{
+    const pack=coinPacks.find(entry=>entry.id===button.dataset.pack);
+    if(!pack)return;
+    state.coins+=pack.coins;
     localStorage.setItem('boostCoins',String(state.coins));
-    localStorage.setItem('boostPurchases',JSON.stringify(state.purchases));
     renderShop();
-    showToast(`Демо-покупку «${item.name}» розблоковано`);
+    showToast(`Демо: додано ${pack.coins} монет; гроші не списано`);
   });
+  const active=state.subscriptionUntil>Date.now();
+  const expiration=active?new Date(state.subscriptionUntil).toLocaleDateString('uk-UA'):'';
+  $('#subscriptionShop').innerHTML=`<article class="shop-item subscription-item">
+    <div class="shop-item-icon">ϟ</div>
+    <h2>FPS-підписка · ${DEMO_SUBSCRIPTION_DAYS} днів</h2>
+    <p>${active?`Демо-підписка активна до ${expiration}.`:'Демо-статус для профілю Boost. Не впливає на FPS сторонніх ігор.'}</p>
+    <button class="apply shop-buy" id="buySubscription" ${state.coins<DEMO_SUBSCRIPTION_COST?'disabled':''}>${active?'ПРОДОВЖИТИ':`ОФОРМИТИ · ${DEMO_SUBSCRIPTION_COST} МОНЕТ`}</button>
+  </article>`;
+  $('#buySubscription').onclick=()=>{
+    if(state.coins<DEMO_SUBSCRIPTION_COST){showToast('Не вистачає демо-монет');return}
+    state.coins-=DEMO_SUBSCRIPTION_COST;
+    const startAt=Math.max(Date.now(),state.subscriptionUntil);
+    state.subscriptionUntil=startAt+DEMO_SUBSCRIPTION_DAYS*24*60*60*1000;
+    localStorage.setItem('boostCoins',String(state.coins));
+    localStorage.setItem('boostSubscriptionUntil',String(state.subscriptionUntil));
+    renderShop();
+    showToast('Демо-підписку активовано; FPS гри не змінюється');
+  };
 }
-
-$('#addCoins').onclick=()=>{
-  state.coins+=60;
-  localStorage.setItem('boostCoins',String(state.coins));
-  renderShop();
-  showToast('Демо: зараховано 60 монет; гроші не списано');
-};
 
 $('#themeButton').onclick=()=>{
   document.body.classList.toggle('light');
